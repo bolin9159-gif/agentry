@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}History · NemoClaw Learn{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <h1>📜 Learning History</h1>
+  <p class="sub">{{ progress.completed_days }} days done · {{ progress.total_words }} words learned · {{ progress.accuracy }}% accuracy</p>
+</section>
+
+{% if streak >= 1 %}
+<div class="streak-banner">🔥 {{ streak }}-day streak</div>
+{% endif %}
+
+<h2 class="section-title">Last 30 days</h2>
+
+{% if lessons %}
+<div class="history-list">
+  {% for L in lessons %}
+  <a href="/history/{{ L.date }}" class="history-row">
+    <span class="date">{{ L.date }}</span>
+    <span class="theme">{{ L.theme }}</span>
+    <span class="counts">📚 {{ L.new_count }} new · 🔁 {{ L.review_count }} review</span>
+    {% if L.completed %}
+      <span class="status-yes">✓ Done</span>
+    {% else %}
+      <span class="status-no">Pending</span>
+    {% endif %}
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty">No history yet. Today is day one — let's go 💪</p>
+{% endif %}
+
+{% endblock %}

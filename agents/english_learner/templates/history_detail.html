@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ lesson.date }} · NemoClaw Learn{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="date">{{ lesson.date }}</div>
+  <h1>{{ lesson.theme }}</h1>
+  <p class="sub">
+    {{ new_items|length }} new · {{ review_items|length }} review ·
+    {% if lesson.completed %}<span class="status-yes">✓ Completed</span>
+    {% else %}<span class="status-no">not completed</span>{% endif %}
+  </p>
+  <p><a href="/history" class="link-back">← Back to history</a></p>
+</section>
+
+{% macro vocab_row(v) %}
+  <div class="vocab-row">
+    <div class="vocab-head">
+      <span class="vocab-word">{{ v.word }}</span>
+      <span class="vocab-phonetic">{{ v.phonetic }} · {{ v.pos }}</span>
+      {% if v.srs_reviews and v.srs_reviews > 0 %}
+        {% set acc = (v.srs_correct * 100 / v.srs_reviews) | int %}
+        {% if acc >= 80 %}
+          <span class="vocab-stat ok">{{ v.srs_correct }}/{{ v.srs_reviews }} · {{ acc }}%</span>
+        {% elif acc >= 50 %}
+          <span class="vocab-stat mid">{{ v.srs_correct }}/{{ v.srs_reviews }} · {{ acc }}%</span>
+        {% else %}
+          <span class="vocab-stat bad">{{ v.srs_correct }}/{{ v.srs_reviews }} · {{ acc }}%</span>
+        {% endif %}
+      {% else %}
+        <span class="vocab-stat unseen">unanswered</span>
+      {% endif %}
+    </div>
+    {% if v.definition_en %}<div class="vocab-def-en">{{ v.definition_en }}</div>{% endif %}
+    <div class="vocab-example-en">"{{ v.example_en }}"</div>
+    <details class="vocab-zh">
+      <summary>🇹🇼 translation</summary>
+      <div class="vocab-def-zh">{{ v.definition_zh }}</div>
+      <div class="vocab-example-zh">{{ v.example_zh }}</div>
+    </details>
+  </div>
+{% endmacro %}
+
+{% if review_items %}
+<h2 class="section-title">🔁 Reviewed</h2>
+<div class="vocab-list">
+  {% for v in review_items %}{{ vocab_row(v) }}{% endfor %}
+</div>
+{% endif %}
+
+{% if new_items %}
+<h2 class="section-title">✨ New words</h2>
+<div class="vocab-list">
+  {% for v in new_items %}{{ vocab_row(v) }}{% endfor %}
+</div>
+{% endif %}
+
+{% if not new_items and not review_items %}
+<p class="empty">This lesson has no vocabulary recorded.</p>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,126 @@
+services:
+  news_digest:
+    build: ./news_digest
+    container_name: nemoclaw_news_digest
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 150m
+    memswap_limit: 300m
+    volumes:
+      - news_digest_data:/data
+      - api_usage_data:/usage
+    environment:
+      DB_PATH: /data/digest.db
+      AGENT_NAME: news_digest
+      USAGE_DB_PATH: /usage/api_usage.db
+
+  english_learner:
+    build: ./english_learner
+    container_name: nemoclaw_english_learner
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 200m
+    volumes:
+      - english_learner_data:/data
+      - api_usage_data:/usage
+    environment:
+      DB_PATH: /data/learner.db
+      AGENT_NAME: english_learner
+      USAGE_DB_PATH: /usage/api_usage.db
+
+  mr_reviewer:
+    build: ./mr_reviewer
+    container_name: nemoclaw_mr_reviewer
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 150m
+    volumes:
+      - mr_reviewer_data:/data
+      - api_usage_data:/usage
+    environment:
+      DB_PATH: /data/reviewer.db
+      AGENT_NAME: mr_reviewer
+      USAGE_DB_PATH: /usage/api_usage.db
+
+  mr_agent:
+    build: ./mr_agent
+    container_name: nemoclaw_mr_agent
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 200m
+    volumes:
+      - mr_agent_data:/data
+      - api_usage_data:/usage
+    environment:
+      DB_PATH: /data/agent.db
+      AGENT_NAME: mr_agent
+      USAGE_DB_PATH: /usage/api_usage.db
+
+  # nemoclaw_news_agent removed in Hermes migration (commit 6974194 was last self-written version).
+  # Replaced by hermes_news below. Old code preserved at agents/news_agent/ until Phase 6.5.
+  # Old volume `news_agent_data` intentionally NOT removed — preserves SQLite conversation history
+  # in case rollback is needed; safe to `docker volume rm news_agent_data` after observation period.
+
+  hermes_news:
+    build: ./hermes_news
+    container_name: hermes_news
+    env_file: .env
+    restart: unless-stopped
+    mem_limit: 300m    # bumped from 200m: Hermes runtime + MCP subprocess heavier than self-written
+    memswap_limit: 600m
+    volumes:
+      - hermes_news_data:/root/.hermes          # Hermes state.db, skills, logs
+      - api_usage_data:/usage                   # shared cross-agent usage DB
+      - news_digest_data:/news_digest_db:ro     # read news_digest's sent_items
+    environment:
+      AGENT_NAME: hermes_news
+      USAGE_DB_PATH: /usage/api_usage.db
+      NEWS_DIGEST_DB_PATH: /news_digest_db/digest.db
+      # LLM (consumed by mcp_server.py for re_summarize AND templated into Hermes config.yaml)
+      LLM_API_KEY: ${LLM_API_KEY}
+      LLM_BASE_URL: ${LLM_BASE_URL}
+      LLM_MODEL: ${LLM_MODEL}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-60}
+      # Telegram — reuse the @<your-news-bot> token from the old NEWS_AGENT_TELEGRAM_BOT_TOKEN.
+      # For DMs, Telegram chat_id == user_id, so AGENT_OWNER_CHAT_ID maps directly to allowlist.
+      TELEGRAM_BOT_TOKEN: ${NEWS_AGENT_TELEGRAM_BOT_TOKEN}
+      TELEGRAM_ALLOWED_USERS: ${AGENT_OWNER_CHAT_ID}
+      # RSS sources used by fetch_fresh_rss tool
+      TECH_RSS_FEEDS: ${TECH_RSS_FEEDS}
+      WORLD_RSS_FEEDS: ${WORLD_RSS_FEEDS}
+      DIGEST_SCHEDULE_CRON: ${DIGEST_SCHEDULE_CRON:-0 7 * * *}
+      DIGEST_INCLUDE_ARXIV: ${DIGEST_INCLUDE_ARXIV:-false}
+
+  nginx:
+    image: nginx:alpine
+    container_name: nemoclaw_nginx
+    restart: unless-stopped
+    mem_limit: 32m
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/html:/usr/share/nginx/html:ro
+      - /root/nginx-htpasswd:/etc/nginx/htpasswd:ro   # Basic-Auth user file (NOT in git)
+    depends_on:
+      - english_learner
+      - mr_reviewer
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: nemoclaw_cloudflared
+    restart: unless-stopped
+    mem_limit: 80m
+    user: "0:0"
+    volumes:
+      - /root/.cloudflared:/etc/cloudflared:ro
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    depends_on:
+      - nginx
+
+volumes:
+  news_digest_data:
+  english_learner_data:
+  mr_reviewer_data:
+  mr_agent_data:
+  news_agent_data:    # legacy: preserved for rollback; safe to remove after Phase 6.5
+  hermes_news_data:
+  api_usage_data:

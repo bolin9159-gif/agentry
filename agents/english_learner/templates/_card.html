@@ -1,0 +1,34 @@
+<div class="card" data-vocab-id="{{ v.id }}">
+  <input type="checkbox" id="card-{{ v.id }}" class="flip-toggle">
+  <label for="card-{{ v.id }}" class="card-flip">
+    <div class="card-inner">
+      <div class="card-face card-front">
+        <div class="word">{{ v.word }}</div>
+        <div class="phonetic">{{ v.phonetic }} · {{ v.pos }}</div>
+        <div class="hint">Click to flip</div>
+      </div>
+      <div class="card-face card-back">
+        {% if v.definition_en %}
+        <div class="def-en">{{ v.definition_en }}</div>
+        {% endif %}
+        <div class="example-en" data-sentence="{{ v.example_en }}">
+          "{{ v.example_en }}"
+        </div>
+      </div>
+    </div>
+  </label>
+
+  <button type="button" class="translation-toggle" aria-expanded="false">
+    🇹🇼 Show translation
+  </button>
+  <div class="translation-panel" hidden>
+    <div class="def-zh">{{ v.definition_zh }}</div>
+    <div class="example-zh">{{ v.example_zh }}</div>
+  </div>
+
+  <form method="post" action="/api/answer" class="actions">
+    <input type="hidden" name="vocab_id" value="{{ v.id }}">
+    <button type="submit" name="correct" value="false" class="btn-no"  data-key="1">Don't know</button>
+    <button type="submit" name="correct" value="true"  class="btn-yes" data-key="2">Got it</button>
+  </form>
+</div>

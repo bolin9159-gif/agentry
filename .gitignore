@@ -1,0 +1,34 @@
+# --- Secrets / personal info (NEVER commit) ---
+secrets/
+*.local.md
+*.local.txt
+*.local.json
+.env
+.env.*
+!.env.example
+account_info.txt
+git_info.txt
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+*.egg-info/
+
+# --- Editors ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# --- Agent runtime data ---
+*.db
+*.sqlite
+*.sqlite3
+logs/
+data/
+vault/
+
+# --- Build / temp -

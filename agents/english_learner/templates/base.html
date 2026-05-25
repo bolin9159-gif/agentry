@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}NemoClaw Learn{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v=6">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">🦞 NemoClaw Learn</a>
+    <nav>
+      <a href="/" class="{% if page=='today' %}active{% endif %}">Today</a>
+      <a href="/history" class="{% if page=='history' %}active{% endif %}">History</a>
+      {% if theme_key %}<span class="badge">{{ theme_key }}</span>{% endif %}
+    </nav>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <small>learn.example.com · powered by Llama 3.3 via NVIDIA Build</small>
+  </footer>
+
+  <!-- Floating chat widget (English Tutor agent) -->
+  <button id="chat-toggle" aria-label="Open English Tutor">🎓</button>
+  <div id="chat-panel" hidden role="dialog" aria-label="English Tutor chat">
+    <header>
+      <span class="title">English Tutor 🎓</span>
+      <div class="actions">
+        <button id="chat-clear" title="Clear history">🗑</button>
+        <button id="chat-close" title="Close">✕</button>
+      </div>
+    </header>
+    <div id="chat-messages" aria-live="polite"></div>
+    <form id="chat-form" autocomplete="off">
+      <input type="text" id="chat-input" placeholder="問問題、或打 /help" autocomplete="off">
+      <button type="submit" aria-label="Send">↑</button>
+    </form>
+  </div>
+
+  <script src="/static/app.js?v=6" defer></script>
+  <script src="/static/chat.js?v=6" defer></script>
+</body>
+</html>

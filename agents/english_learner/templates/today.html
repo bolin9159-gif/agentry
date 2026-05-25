@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Today · {{ today }}{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="date">{{ today }}</div>
+  <h1>This week: {{ theme_key }}</h1>
+  <p class="sub">Target TOEIC {{ level }} · {{ new_items|length }} new + {{ review_items|length }} review</p>
+  <div class="stats">
+    <span>Learned <b>{{ progress.total_words }}</b></span>
+    <span>Accuracy <b>{{ progress.accuracy }}%</b></span>
+    <span>Days done <b>{{ progress.completed_days }}</b></span>
+  </div>
+</section>
+
+{% if total_today and done_today >= total_today %}
+<div class="done-badge">
+  ✅ All {{ total_today }} cards answered for today. See you tomorrow!
+</div>
+{% endif %}
+
+{% if review_items or new_items %}
+<div class="progress-wrap">
+  <div class="progress-bar"><div id="progress-fill"></div></div>
+  <span id="progress-text">0 / 0</span>
+</div>
+
+<p class="kbd-hint">
+  💡 Shortcuts:
+  <kbd>Space</kbd> flip ·
+  <kbd>1</kbd> don't know ·
+  <kbd>2</kbd> got it ·
+  <kbd>↑</kbd><kbd>↓</kbd> navigate
+  {% if done_today and total_today %}
+  · <strong>{{ done_today }}/{{ total_today }} done today</strong>
+  {% endif %}
+</p>
+{% endif %}
+
+{% if new_items %}
+<h2 class="section-title">✨ Today's new words</h2>
+<div class="card-grid">
+  {% for v in new_items %}
+    {% include "_card.html" %}
+  {% endfor %}
+</div>
+{% elif not review_items and total_today == 0 %}
+<p class="empty">Today's new words aren't ready yet — try refreshing.</p>
+{% endif %}
+
+{% if review_items %}
+<h2 class="section-title">🔁 Review</h2>
+<div class="card-grid">
+  {% for v in review_items %}
+    {% include "_card.html" %}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div id="finish-banner" class="finish-banner">
+  🎉 All done for today! See you tomorrow.
+</div>
+
+{% if not lesson_completed and (new_items or review_items) %}
+<form method="post" action="/api/complete" class="complete-form">
+  <button type="submit" class="complete-btn">Mark today complete ✓</button>
+</form>
+{% elif lesson_completed %}
+<div class="done-badge">✅ Today's lesson is complete</div>
+{% endif %}
+
+{% endblock %}
